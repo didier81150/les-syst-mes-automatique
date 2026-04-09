@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Évaluation – Les systèmes automatiques</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap');
+
+    :root {
+      --bleu:       #0f2942;
+      --bleu-clair: #1d6fa4;
+      --accent:     #e8a020;
+      --vert:       #15803d;
+      --rouge:      #c62828;
+      --fond:       #eef2f7;
+      --blanc:      #ffffff;
+      --gris:       #5a6a7a;
+      --gris-clair: #dde4ed;
+      --teal:       #0e7490;
+      --ombre:      0 4px 24px rgba(15,41,66,.13);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--fond);
+      color: var(--bleu);
+      min-height: 100vh;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      background: linear-gradient(135deg, var(--bleu) 0%, var(--teal) 100%);
+      color: white;
+      padding: 2.5rem 2rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      left: -80px; bottom: -80px;
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.04);
+    }
+    header::after {
+      content: '';
+      position: absolute;
+      right: 40px; top: -30px;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      background: rgba(232,160,32,.2);
+    }
+    .header-inner { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--bleu);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .72rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .25rem .8rem;
+      border-radius: 99px;
+      margin-bottom: 1rem;
+    }
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.4rem, 4vw, 2.3rem);
+      line-height: 1.2;
+    }
+    header p { margin-top: .5rem; opacity: .8; font-size: .95rem; }
+
+    /* ─── NAV ONGLETS ─── */
+    .onglets-nav {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0;
+      padding: 0 1rem;
+      position: relative;
+      top: -1px;
+    }
+    .onglet-btn {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .85rem;
+      padding: .7rem 1.4rem;
+      border: none;
+      background: rgba(255,255,255,.15);
+      color: rgba(255,255,255,.8);
+      cursor: pointer;
+      border-radius: 10px 10px 0 0;
+      transition: all .2s;
+      backdrop-filter: blur(4px);
+    }
+    .onglet-btn:hover { background: rgba(255,255,255,.25); color: white; }
+    .onglet-btn.actif { background: var(--fond); color: var(--bleu); }
+
+    /* ─── CONTENEUR PRINCIPAL ─── */
+    .conteneur { max-width: 900px; margin: 0 auto; padding: 0 1rem 3rem; }
+
+    /* ─── ONGLET COURS ─── */
+    .onglet-content { display: none; }
+    .onglet-content.actif { display: block; }
+
+    .cours-card {
+      background: white;
+      border-radius: 0 12px 12px 12px;
+      padding: 2rem;
+      box-shadow: var(--ombre);
+      margin-bottom: 1.5rem;
+    }
+    .cours-card h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--bleu);
+      margin-bottom: 1.2rem;
+      padding-bottom: .5rem;
+      border-bottom: 3px solid var(--accent);
+      display: inline-block;
+    }
+    .cours-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      color: var(--teal);
+      font-size: 1rem;
+      margin: 1.3rem 0 .5rem;
+    }
+    .cours-card p { line-height: 1.75; font-size: .94rem; color: #2c3e50; margin-bottom: .6rem; }
+    .cours-card strong { color: var(--bleu); }
+
+    /* schéma ASCII / visuel échanges */
+    .schema-box {
+      background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%);
+      border: 2px solid #93c5fd;
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      text-align: center;
+    }
+    .schema-box svg { max-width: 560px; width: 100%; }
+
+    /* définition card */
+    .def-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    @media(max-width:560px){ .def-grid { grid-template-columns: 1fr; } }
+    .def-card {
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      border-left: 4px solid;
+    }
+    .def-card.capteur { border-color: var(--teal); background: #f0fdfa; }
+    .def-card.actionneur { border-color: var(--accent); background: #fffbeb; }
+    .def-card h4 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      margin-bottom: .4rem;
+      font-size: .95rem;
+    }
+    .def-card.capteur h4 { color: var(--teal); }
+    .def-card.actionneur h4 { color: #92400e; }
+    .def-card p { font-size: .88rem; line-height: 1.6; color: #334155; margin: 0; }
+
+    .cycle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    @media(max-width:560px){ .cycle-grid { grid-template-columns: 1fr; } }
+    .cycle-card {
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      border-left: 4px solid;
+    }
+    .cycle-card.ouvert { border-color: #f59e0b; background: #fffbeb; }
+    .cycle-card.ferme  { border-color: var(--vert); background: #f0fdf4; }
+    .cycle-card h4 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: .95rem; margin-bottom: .35rem; }
+    .cycle-card.ouvert h4 { color: #92400e; }
+    .cycle-card.ferme  h4 { color: var(--vert); }
+    .cycle-card p { font-size: .88rem; line-height: 1.6; color: #334155; margin: 0; }
+
+    /* PDF ressource */
+    .pdf-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      background: var(--bleu);
+      color: white;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .9rem;
+      padding: .75rem 1.4rem;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: transform .15s, box-shadow .15s;
+      margin-top: .5rem;
+    }
+    .pdf-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+
+    /* exemples liste */
+    .exemples-list { list-style: none; padding: 0; margin: .6rem 0; }
+    .exemples-list li {
+      padding: .35rem 0 .35rem 1.4rem;
+      position: relative;
+      font-size: .9rem;
+      color: #334155;
+      line-height: 1.5;
+    }
+    .exemples-list li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--teal);
+      font-size: .9rem;
+    }
+
+    /* ─── ONGLET ÉVALUATION ─── */
+    .consignes {
+      background: #fffbeb;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      font-size: .9rem;
+      color: #78350f;
+      margin-bottom: 1.5rem;
+    }
+    .consignes strong { display: block; margin-bottom: .4rem; font-family: 'Syne', sans-serif; }
+
+    /* ─── IDENTIFICATION ─── */
+    .id-card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--ombre);
+      margin-bottom: 1.5rem;
+    }
+    .id-row { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+    .id-field { display: flex; align-items: center; gap: .6rem; flex: 1; min-width: 180px; }
+    .id-field label { font-weight: 500; white-space: nowrap; font-size: .9rem; }
+    .id-field input,
+    .id-field select {
+      border: 2px solid var(--gris-clair);
+      border-radius: 8px;
+      padding: .45rem .75rem;
+      font-family: inherit;
+      font-size: .9rem;
+      flex: 1;
+      background: white;
+      transition: border .2s;
+    }
+    .id-field input:focus,
+    .id-field select:focus { outline: none; border-color: var(--bleu-clair); }
+    .id-field input.champ-erreur,
+    .id-field select.champ-erreur {
+      border-color: var(--rouge) !important;
+      background: #fef2f2;
+      animation: shake .3s ease;
+    }
+    @keyframes shake {
+      0%,100%{ transform:translateX(0); }
+      25%    { transform:translateX(-5px); }
+      75%    { transform:translateX(5px); }
+    }
+    #msg-identite {
+      display: none;
+      background: #fef2f2;
+      border: 1.5px solid var(--rouge);
+      color: var(--rouge);
+      border-radius: 8px;
+      padding: .65rem 1rem;
+      font-size: .88rem;
+      font-weight: 600;
+      margin-top: .85rem;
+    }
+    /* note après évaluation */
+    #note-affichee {
+      display: none;
+      margin-top: 1rem;
+      background: linear-gradient(135deg, var(--bleu) 0%, var(--teal) 100%);
+      color: white;
+      border-radius: 10px;
+      padding: .9rem 1.5rem;
+      align-items: center;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+    #note-affichee .note-big {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    #note-affichee .note-info { font-size: .9rem; opacity: .9; }
+
+    /* ─── BLOC QUESTION ─── */
+    .question-block {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: var(--ombre);
+      margin-bottom: 1.5rem;
+    }
+    .q-header {
+      display: flex;
+      align-items: flex-start;
+      gap: .65rem;
+      margin-bottom: 1.2rem;
+    }
+    .q-num {
+      background: var(--bleu);
+      color: white;
+      font-size: .78rem;
+      font-weight: 800;
+      font-family: 'Syne', sans-serif;
+      padding: .22rem .6rem;
+      border-radius: 6px;
+      white-space: nowrap;
+      margin-top: .1rem;
+    }
+    .q-header p { font-size: .95rem; font-weight: 500; line-height: 1.5; }
+
+    /* image contexte */
+    .img-contexte {
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      border-radius: 8px;
+      padding: .75rem 1rem;
+      font-size: .85rem;
+      color: #0369a1;
+      font-style: italic;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    /* radio / select options */
+    .radio-group { display: flex; gap: .65rem; flex-wrap: wrap; }
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      cursor: pointer;
+      font-size: .88rem;
+      padding: .3rem .65rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--gris-clair);
+      transition: all .15s;
+      line-height: 1.4;
+    }
+    .radio-group label:hover { border-color: var(--bleu-clair); background: #eff6ff; }
+    .radio-group input[type="radio"] { accent-color: var(--bleu-clair); }
+    .radio-group label.correct  { border-color: var(--vert); background: #dcfce7; color: var(--vert); font-weight: 600; }
+    .radio-group label.incorrect { border-color: var(--rouge); background: #fee2e2; color: var(--rouge); }
+
+    .fb { font-size: .8rem; font-style: italic; margin-top: .35rem; display: none; }
+    .fb.ok  { color: var(--vert); }
+    .fb.err { color: var(--rouge); }
+
+    /* section titre dans éval */
+    .section-eval {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--bleu);
+      margin: 2rem 0 1rem;
+      padding-left: .8rem;
+      border-left: 4px solid var(--teal);
+    }
+
+    /* ─── BOUTONS ─── */
+    .btn-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+    .btn {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .92rem;
+      padding: .75rem 1.6rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary   { background: var(--bleu);       color: white; }
+    .btn-secondary { background: var(--gris-clair);  color: var(--bleu); }
+    .btn-accent    { background: var(--accent);      color: var(--bleu); }
+    .btn-vert      { background: var(--vert);        color: white; }
+    .btn:disabled  { opacity: .35; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+    /* ─── SCORE ─── */
+    #score-bloc {
+      display: none;
+      background: white;
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: var(--ombre);
+      margin-top: 1.5rem;
+      text-align: center;
+    }
+    #score-bloc h3 { font-family: 'Syne', sans-serif; font-size: 1.2rem; margin-bottom: .5rem; }
+    .score-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 3.2rem;
+      font-weight: 800;
+      color: var(--teal);
+      line-height: 1;
+    }
+    .score-label { color: var(--gris); font-size: .9rem; margin-top: .25rem; }
+    .mention { margin-top: .75rem; font-weight: 600; font-size: 1rem; }
+
+    /* ─── MODAL CODE PROF ─── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,25,45,.6);
+      backdrop-filter: blur(5px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: white;
+      border-radius: 16px;
+      padding: 2.25rem;
+      width: min(400px, 90vw);
+      box-shadow: 0 24px 64px rgba(0,0,0,.3);
+      text-align: center;
+    }
+    .modal-box h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: .4rem;
+      color: var(--bleu);
+    }
+    .modal-box p { font-size: .88rem; color: var(--gris); margin-bottom: 1.2rem; }
+    .modal-box input[type="password"] {
+      width: 100%;
+      border: 2px solid var(--gris-clair);
+      border-radius: 10px;
+      padding: .65rem 1rem;
+      font-size: 1.2rem;
+      letter-spacing: .3em;
+      text-align: center;
+      font-family: inherit;
+      margin-bottom: .8rem;
+      transition: border .2s;
+    }
+    .modal-box input[type="password"]:focus { outline: none; border-color: var(--bleu-clair); }
+    .modal-erreur { color: var(--rouge); font-size: .82rem; font-weight: 600; margin-bottom: .8rem; min-height: 1.2em; }
+    .modal-btns { display: flex; gap: .75rem; justify-content: center; }
+    .lock-icon { font-size: 2.2rem; margin-bottom: .75rem; }
+
+    @media(max-width:560px) { .radio-group { flex-direction: column; } }
+  </style>
+</head>
+<body>
+
+<!-- ════ HEADER ════ -->
+<header>
+  <div class="header-inner">
+    <span class="badge">Automatisme · Cycle 4 · 3ème</span>
+    <h1>Les systèmes automatiques</h1>
+    <p>Cours interactif &amp; Évaluation — Composition, échanges et modes de commande</p>
+  </div>
+  <!-- onglets dans le header -->
+  <div class="onglets-nav">
+    <button class="onglet-btn actif" onclick="afficherOnglet('cours', this)">📖 Cours &amp; Ressource</button>
+    <button class="onglet-btn" onclick="afficherOnglet('eval', this)">📝 Évaluation</button>
+  </div>
+</header>
+
+<div class="conteneur">
+
+  <!-- ══════════════════════════════════════
+       ONGLET COURS
+  ══════════════════════════════════════ -->
+  <div id="onglet-cours" class="onglet-content actif">
+
+    <!-- Présentation -->
+    <div class="cours-card">
+      <h2>Présentation</h2>
+      <p>Bien que l'on puisse classer les objets techniques en plusieurs catégories (manuel, mécanique, électrique, automatique, informatique), il existe deux grandes familles : les <strong>systèmes mécaniques</strong> et les <strong>systèmes automatiques</strong>.</p>
+
+      <h3>Système mécanique</h3>
+      <p>Dans un système mécanique, <strong>l'utilisateur commande et contrôle l'ensemble des opérations</strong>. Le système peut être simple (porte, ciseaux, bicyclette…) ou plus complexe et peut apporter l'énergie à la place de l'utilisateur (machine à coudre, marteau-piqueur, voiture…).</p>
+
+      <h3>Système automatique</h3>
+      <p>Dans un système automatique, <strong>les opérations programmées s'exécutent et s'enchaînent sans l'intervention de l'utilisateur</strong>.</p>
+      <p>Un opérateur suit l'évolution du système et contrôle le bon déroulement du cycle de fonctionnement. Il assure la programmation, le démarrage et l'arrêt en cas de problème.</p>
+
+      <div class="schema-box">
+        <svg viewBox="0 0 560 90" xmlns="http://www.w3.org/2000/svg">
+          <!-- Mécanique -->
+          <rect x="10" y="20" width="150" height="50" rx="8" fill="#dbeafe" stroke="#93c5fd" stroke-width="1.5"/>
+          <text x="85" y="41" text-anchor="middle" font-family="Syne,sans-serif" font-weight="700" font-size="11" fill="#1e40af">Système MÉCANIQUE</text>
+          <text x="85" y="57" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="9.5" fill="#1e3a8a">L'utilisateur contrôle tout</text>
+          <!-- vs -->
+          <text x="220" y="50" text-anchor="middle" font-family="Syne,sans-serif" font-weight="800" font-size="16" fill="#64748b">VS</text>
+          <!-- Automatique -->
+          <rect x="270" y="20" width="270" height="50" rx="8" fill="#ccfbf1" stroke="#5eead4" stroke-width="1.5"/>
+          <text x="405" y="41" text-anchor="middle" font-family="Syne,sans-serif" font-weight="700" font-size="11" fill="#0f766e">Système AUTOMATIQUE</text>
+          <text x="405" y="57" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="9.5" fill="#134e4a">Opérations sans intervention de l'utilisateur</text>
+        </svg>
+      </div>
+
+      <p><strong>Exemples de systèmes automatiques :</strong></p>
+      <ul class="exemples-list">
+        <li>Convoyeur industriel (travaux pénibles et répétitifs)</li>
+        <li>Ligne de montage automobile (cadence régulière)</li>
+        <li>Atelier de peinture (environnement dangereux)</li>
+        <li>Embouteillage automatisé : remplissage, capsulage, étiquetage</li>
+        <li>Réacteur nucléaire (endroit inaccessible)</li>
+      </ul>
+    </div>
+
+    <!-- Composition -->
+    <div class="cours-card">
+      <h2>Composition d'un système automatique</h2>
+      <p>Un système automatique est composé d'une <strong>partie commande</strong> et d'une <strong>partie opérative</strong>.</p>
+
+      <div class="schema-box">
+        <svg viewBox="0 0 560 130" xmlns="http://www.w3.org/2000/svg">
+          <!-- Opérateur -->
+          <circle cx="60" cy="50" r="18" fill="#fef9c3" stroke="#facc15" stroke-width="2"/>
+          <text x="60" y="47" text-anchor="middle" font-family="DM Sans" font-size="18">👤</text>
+          <text x="60" y="90" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#854d0e">Opérateur</text>
+
+          <!-- flèches opérateur <-> PC -->
+          <line x1="80" y1="45" x2="145" y2="45" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="145" y1="55" x2="80" y2="55" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="112" y="40" text-anchor="middle" font-family="DM Sans" font-size="8" fill="#475569">Consignes</text>
+          <text x="112" y="68" text-anchor="middle" font-family="DM Sans" font-size="8" fill="#475569">Signaux</text>
+
+          <!-- Partie Commande -->
+          <rect x="145" y="20" width="130" height="60" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+          <text x="210" y="46" text-anchor="middle" font-family="Syne" font-weight="700" font-size="11" fill="#1e40af">Partie</text>
+          <text x="210" y="60" text-anchor="middle" font-family="Syne" font-weight="700" font-size="11" fill="#1e40af">Commande</text>
+          <text x="210" y="92" text-anchor="middle" font-family="DM Sans" font-size="9" fill="#1e3a8a">Carte électronique</text>
+
+          <!-- flèches PC <-> PO -->
+          <line x1="277" y1="45" x2="345" y2="45" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="345" y1="55" x2="277" y2="55" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="311" y="40" text-anchor="middle" font-family="DM Sans" font-size="8" fill="#475569">Ordres</text>
+          <text x="311" y="68" text-anchor="middle" font-family="DM Sans" font-size="8" fill="#475569">Comptes-rendus</text>
+
+          <!-- Partie Opérative -->
+          <rect x="345" y="20" width="185" height="60" rx="8" fill="#ccfbf1" stroke="#14b8a6" stroke-width="2"/>
+          <text x="437" y="46" text-anchor="middle" font-family="Syne" font-weight="700" font-size="11" fill="#0f766e">Partie</text>
+          <text x="437" y="60" text-anchor="middle" font-family="Syne" font-weight="700" font-size="11" fill="#0f766e">Opérative</text>
+          <text x="437" y="92" text-anchor="middle" font-family="DM Sans" font-size="9" fill="#134e4a">Capteurs + Actionneurs</text>
+
+          <defs>
+            <marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#64748b"/>
+            </marker>
+          </defs>
+        </svg>
+      </div>
+
+      <h3>Partie commande</h3>
+      <p>Elle <strong>assure le pilotage et le contrôle du système</strong>. Elle est composée d'un ordinateur ou, plus souvent, d'une simple <strong>carte électronique</strong>.</p>
+
+      <h3>Partie opérative</h3>
+      <p>Elle <strong>effectue les tâches en produisant un phénomène physique</strong>. Elle est composée de <strong>capteurs</strong> et d'<strong>actionneurs</strong>.</p>
+
+      <div class="def-grid">
+        <div class="def-card capteur">
+          <h4>📡 Capteur</h4>
+          <p>Élément qui <strong>détecte un phénomène physique</strong> dans son environnement. Il réagit en fonction d'une grandeur physique : présence, distance, niveau, température, luminosité, vitesse…</p>
+        </div>
+        <div class="def-card actionneur">
+          <h4>⚙️ Actionneur</h4>
+          <p>Élément qui <strong>produit un phénomène physique</strong> à partir de l'énergie qu'il reçoit : déplacement, chaleur, lumière, son… Il transforme un type d'énergie en un autre.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Échanges d'informations -->
+    <div class="cours-card">
+      <h2>Échange d'informations</h2>
+      <p>L'ensemble des échanges d'informations est contrôlé par le programme de la <strong>partie commande</strong>. Il s'établit :</p>
+      <ul class="exemples-list">
+        <li>Un <strong>dialogue d'exploitation</strong> entre l'opérateur et la partie commande (consignes + signaux)</li>
+        <li>Un <strong>dialogue de fonctionnement</strong> entre la partie commande et la partie opérative (ordres + comptes-rendus)</li>
+      </ul>
+      <h3>Exemple : ascenseur</h3>
+      <ul class="exemples-list">
+        <li><strong>Consigne :</strong> une personne appuie sur le bouton-poussoir de son étage.</li>
+        <li><strong>Ordre :</strong> la partie commande ordonne au moteur de tourner pour déplacer la cabine.</li>
+        <li><strong>Phénomène physique :</strong> la cabine monte ou descend.</li>
+        <li><strong>Compte-rendu :</strong> à chaque étage, un capteur détecte la présence de la cabine.</li>
+        <li><strong>Signal :</strong> un voyant indique à l'opérateur l'étage actuel de la cabine.</li>
+      </ul>
+    </div>
+
+    <!-- Modes de commande -->
+    <div class="cours-card">
+      <h2>Modes de commande</h2>
+      <p>Un système automatique peut exécuter une suite d'opérations en <strong>cycle ouvert</strong> ou en <strong>cycle fermé</strong>.</p>
+      <div class="cycle-grid">
+        <div class="cycle-card ouvert">
+          <h4>🔓 Cycle ouvert</h4>
+          <p>Les tâches se répètent <strong>continuellement sans vérification</strong>. Exemple : feux de carrefour fonctionnant de la même façon jour et nuit, sans tenir compte du trafic.</p>
+        </div>
+        <div class="cycle-card ferme">
+          <h4>🔒 Cycle fermé</h4>
+          <p>Les tâches <strong>ne se déclenchent que lorsque c'est nécessaire</strong> en prenant en compte l'état de l'environnement. Exemple : barrière de passage à niveau.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ressource PDF -->
+    <div class="cours-card">
+      <h2>Ressource complémentaire</h2>
+      <p>Document PDF : <em>Tout savoir sur les portails</em> — exemple complet de système automatique (source : Académie de Martinique).</p>
+      <a class="pdf-btn" href="https://www.techno-logique.com/pdf/AUT-portails.pdf" target="_blank" rel="noopener">
+        📄 Ouvrir le PDF — Les portails automatiques
+      </a>
+    </div>
+
+  </div><!-- fin onglet cours -->
+
+
+  <!-- ══════════════════════════════════════
+       ONGLET ÉVALUATION
+  ══════════════════════════════════════ -->
+  <div id="onglet-eval" class="onglet-content">
+
+    <div class="consignes">
+      <strong>⚠ Consignes de travail</strong>
+      Remplissez votre nom, prénom et classe avant de commencer. Répondez à toutes les questions, relisez vos réponses, puis cliquez sur <strong>Évaluer</strong>.
+    </div>
+
+    <!-- Identification -->
+    <div class="id-card">
+      <div class="id-row">
+        <div class="id-field">
+          <label for="nom">Nom :</label>
+          <input type="text" id="nom" placeholder="ex. DUPONT">
+        </div>
+        <div class="id-field">
+          <label for="prenom">Prénom :</label>
+          <input type="text" id="prenom" placeholder="ex. Marie">
+        </div>
+        <div class="id-field">
+          <label for="classe">Classe :</label>
+          <select id="classe">
+            <option value="">— choisir —</option>
+            <option>3ème 2</option>
+            <option>3ème 3</option>
+            <option>3ème 4</option>
+            <option>3ème 5</option>
+            <option>3ème 6</option>
+            <option>3ème 7</option>
+            <option>3ème 8</option>
+          </select>
+        </div>
+      </div>
+      <div id="msg-identite"></div>
+      <!-- note affichée après évaluation -->
+      <div id="note-affichee">
+        <div class="note-big" id="note-val">—</div>
+        <div class="note-info" id="note-detail"></div>
+      </div>
+    </div>
+
+    <!-- ══ PARTIE 1 : Nature des systèmes ══ -->
+    <div class="section-eval">Partie 1 — Nature des systèmes</div>
+
+    <!-- Q1 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.1</span>
+        <p>Dans un système <strong>mécanique</strong>, les opérations…</p>
+      </div>
+      <div class="radio-group" data-name="q1" data-correct="sont toutes commandées et contrôlées par l'utilisateur">
+        <label><input type="radio" name="q1" value="s'exécutent sans l'intervention de l'utilisateur"> s'exécutent sans l'intervention de l'utilisateur</label>
+        <label><input type="radio" name="q1" value="sont assurées par la partie commande"> sont assurées par la partie commande</label>
+        <label><input type="radio" name="q1" value="sont produites sans phénomène physique"> sont produites sans phénomène physique</label>
+        <label><input type="radio" name="q1" value="sont toutes commandées et contrôlées par l'utilisateur"> sont toutes commandées et contrôlées par l'utilisateur</label>
+      </div>
+      <div class="fb" id="fb-q1"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.2</span>
+        <p>Dans un système <strong>automatique</strong>, les opérations…</p>
+      </div>
+      <div class="radio-group" data-name="q2" data-correct="s'exécutent sans l'intervention de l'utilisateur">
+        <label><input type="radio" name="q2" value="s'exécutent sans l'intervention de l'utilisateur"> s'exécutent sans l'intervention de l'utilisateur</label>
+        <label><input type="radio" name="q2" value="sont assurées par la partie commande"> sont assurées par la partie commande</label>
+        <label><input type="radio" name="q2" value="sont produites sans phénomène physique"> sont produites sans phénomène physique</label>
+        <label><input type="radio" name="q2" value="sont toutes commandées et contrôlées par l'utilisateur"> sont toutes commandées et contrôlées par l'utilisateur</label>
+      </div>
+      <div class="fb" id="fb-q2"></div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.3</span>
+        <p>Dans un système automatique <strong>en cycle ouvert</strong>, les tâches…</p>
+      </div>
+      <div class="radio-group" data-name="q3" data-correct="se répètent continuellement sans vérification">
+        <label><input type="radio" name="q3" value="se répètent continuellement sans vérification"> se répètent continuellement sans vérification</label>
+        <label><input type="radio" name="q3" value="ne se déclenchent que lorsque c'est nécessaire"> ne se déclenchent que lorsque c'est nécessaire</label>
+        <label><input type="radio" name="q3" value="s'arrêtent automatiquement si un capteur le détecte"> s'arrêtent automatiquement si un capteur le détecte</label>
+        <label><input type="radio" name="q3" value="sont contrôlées par l'opérateur en temps réel"> sont contrôlées par l'opérateur en temps réel</label>
+      </div>
+      <div class="fb" id="fb-q3"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.4</span>
+        <p>Dans un système automatique <strong>en cycle fermé</strong>, les tâches…</p>
+      </div>
+      <div class="radio-group" data-name="q4" data-correct="ne se déclenchent que lorsque c'est nécessaire">
+        <label><input type="radio" name="q4" value="se répètent continuellement sans vérification"> se répètent continuellement sans vérification</label>
+        <label><input type="radio" name="q4" value="ne se déclenchent que lorsque c'est nécessaire"> ne se déclenchent que lorsque c'est nécessaire</label>
+        <label><input type="radio" name="q4" value="sont assurées par l'opérateur uniquement"> sont assurées par l'opérateur uniquement</label>
+        <label><input type="radio" name="q4" value="fonctionnent sans capteur"> fonctionnent sans capteur</label>
+      </div>
+      <div class="fb" id="fb-q4"></div>
+    </div>
+
+    <!-- ══ PARTIE 2 : Composition ══ -->
+    <div class="section-eval">Partie 2 — Composition d'un système automatique</div>
+
+    <!-- Q5 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.5</span>
+        <p>Un système automatique est constitué de…</p>
+      </div>
+      <div class="radio-group" data-name="q5" data-correct="d'une partie commande et d'une partie opérative">
+        <label><input type="radio" name="q5" value="d'un opérateur et d'un programme"> d'un opérateur et d'un programme</label>
+        <label><input type="radio" name="q5" value="d'une partie commande et d'une partie opérative"> d'une partie commande et d'une partie opérative</label>
+        <label><input type="radio" name="q5" value="d'un dialogue d'exploitation et de capteurs"> d'un dialogue d'exploitation et de capteurs</label>
+        <label><input type="radio" name="q5" value="d'actionneurs et d'un cycle de travail"> d'actionneurs et d'un cycle de travail</label>
+      </div>
+      <div class="fb" id="fb-q5"></div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.6</span>
+        <p>La <strong>partie commande</strong> est composée de…</p>
+      </div>
+      <div class="radio-group" data-name="q6" data-correct="d'une carte électronique">
+        <label><input type="radio" name="q6" value="de capteurs et d'actionneurs"> de capteurs et d'actionneurs</label>
+        <label><input type="radio" name="q6" value="d'un opérateur et d'un phénomène physique"> d'un opérateur et d'un phénomène physique</label>
+        <label><input type="radio" name="q6" value="d'une carte électronique"> d'une carte électronique</label>
+        <label><input type="radio" name="q6" value="d'un dialogue de fonctionnement"> d'un dialogue de fonctionnement</label>
+      </div>
+      <div class="fb" id="fb-q6"></div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.7</span>
+        <p>Le rôle de la partie commande est…</p>
+      </div>
+      <div class="radio-group" data-name="q7" data-correct="d'assurer le pilotage et le contrôle du système">
+        <label><input type="radio" name="q7" value="d'effectuer les opérations attendues par le système"> d'effectuer les opérations attendues par le système</label>
+        <label><input type="radio" name="q7" value="d'assurer le pilotage et le contrôle du système"> d'assurer le pilotage et le contrôle du système</label>
+        <label><input type="radio" name="q7" value="de mesurer des grandeurs physiques"> de mesurer des grandeurs physiques</label>
+        <label><input type="radio" name="q7" value="d'alimenter l'utilisateur en énergie"> d'alimenter l'utilisateur en énergie</label>
+      </div>
+      <div class="fb" id="fb-q7"></div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.8</span>
+        <p>La <strong>partie opérative</strong> est composée de…</p>
+      </div>
+      <div class="radio-group" data-name="q8" data-correct="de capteurs et d'actionneurs">
+        <label><input type="radio" name="q8" value="d'une carte électronique"> d'une carte électronique</label>
+        <label><input type="radio" name="q8" value="de capteurs et d'actionneurs"> de capteurs et d'actionneurs</label>
+        <label><input type="radio" name="q8" value="d'un dialogue d'exploitation"> d'un dialogue d'exploitation</label>
+        <label><input type="radio" name="q8" value="d'un opérateur et d'un phénomène physique"> d'un opérateur et d'un phénomène physique</label>
+      </div>
+      <div class="fb" id="fb-q8"></div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.9</span>
+        <p>Le rôle de la partie opérative est…</p>
+      </div>
+      <div class="radio-group" data-name="q9" data-correct="d'effectuer les opérations attendues par le système">
+        <label><input type="radio" name="q9" value="d'assurer le pilotage et le contrôle du système"> d'assurer le pilotage et le contrôle du système</label>
+        <label><input type="radio" name="q9" value="de commander le programme de la carte électronique"> de commander le programme de la carte électronique</label>
+        <label><input type="radio" name="q9" value="d'effectuer les opérations attendues par le système"> d'effectuer les opérations attendues par le système</label>
+        <label><input type="radio" name="q9" value="de dialoguer avec l'utilisateur du système"> de dialoguer avec l'utilisateur du système</label>
+      </div>
+      <div class="fb" id="fb-q9"></div>
+    </div>
+
+    <!-- ══ PARTIE 3 : Capteurs & Actionneurs ══ -->
+    <div class="section-eval">Partie 3 — Capteurs et actionneurs</div>
+
+    <!-- Q10 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.10</span>
+        <p>Un <strong>capteur</strong> est un élément de la partie opérative qui…</p>
+      </div>
+      <div class="radio-group" data-name="q10" data-correct="détecte un phénomène physique">
+        <label><input type="radio" name="q10" value="exécute les ordres reçus"> exécute les ordres reçus</label>
+        <label><input type="radio" name="q10" value="détecte un phénomène physique"> détecte un phénomène physique</label>
+        <label><input type="radio" name="q10" value="produit un phénomène physique"> produit un phénomène physique</label>
+        <label><input type="radio" name="q10" value="dialogue avec l'opérateur"> dialogue avec l'opérateur</label>
+      </div>
+      <div class="fb" id="fb-q10"></div>
+    </div>
+
+    <!-- Q11 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.11</span>
+        <p>Un <strong>actionneur</strong> est un élément de la partie opérative qui…</p>
+      </div>
+      <div class="radio-group" data-name="q11" data-correct="produit un phénomène physique">
+        <label><input type="radio" name="q11" value="envoie des comptes-rendus"> envoie des comptes-rendus</label>
+        <label><input type="radio" name="q11" value="détecte un phénomène physique"> détecte un phénomène physique</label>
+        <label><input type="radio" name="q11" value="produit un phénomène physique"> produit un phénomène physique</label>
+        <label><input type="radio" name="q11" value="stoppe le système"> stoppe le système</label>
+      </div>
+      <div class="fb" id="fb-q11"></div>
+    </div>
+
+    <!-- Q12 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.12</span>
+        <p>Un capteur réagit en fonction…</p>
+      </div>
+      <div class="radio-group" data-name="q12" data-correct="d'une grandeur physique">
+        <label><input type="radio" name="q12" value="d'un opérateur"> d'un opérateur</label>
+        <label><input type="radio" name="q12" value="d'un type d'énergie"> d'un type d'énergie</label>
+        <label><input type="radio" name="q12" value="d'une grandeur physique"> d'une grandeur physique</label>
+        <label><input type="radio" name="q12" value="du système automatique"> du système automatique</label>
+      </div>
+      <div class="fb" id="fb-q12"></div>
+    </div>
+
+    <!-- Q13 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.13</span>
+        <p>Un actionneur transforme…</p>
+      </div>
+      <div class="radio-group" data-name="q13" data-correct="un type d'énergie en un autre">
+        <label><input type="radio" name="q13" value="un phénomène physique en un opérateur"> un phénomène physique en un opérateur</label>
+        <label><input type="radio" name="q13" value="un type d'énergie en un autre"> un type d'énergie en un autre</label>
+        <label><input type="radio" name="q13" value="un capteur en actionneur"> un capteur en actionneur</label>
+        <label><input type="radio" name="q13" value="un système automatique en système mécanique"> un système automatique en système mécanique</label>
+      </div>
+      <div class="fb" id="fb-q13"></div>
+    </div>
+
+    <!-- ══ PARTIE 4 : Échanges d'informations ══ -->
+    <div class="section-eval">Partie 4 — Échanges d'informations</div>
+
+    <!-- Q14 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.14</span>
+        <p>La partie commande <strong>reçoit</strong>…</p>
+      </div>
+      <div class="radio-group" data-name="q14" data-correct="des comptes-rendus et des consignes">
+        <label><input type="radio" name="q14" value="des comptes-rendus et des consignes"> des comptes-rendus et des consignes</label>
+        <label><input type="radio" name="q14" value="des ordres et des signaux"> des ordres et des signaux</label>
+        <label><input type="radio" name="q14" value="des consignes et des ordres"> des consignes et des ordres</label>
+        <label><input type="radio" name="q14" value="des comptes-rendus et des signaux"> des comptes-rendus et des signaux</label>
+      </div>
+      <div class="fb" id="fb-q14"></div>
+    </div>
+
+    <!-- Q15 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.15</span>
+        <p>La partie commande <strong>envoie</strong>…</p>
+      </div>
+      <div class="radio-group" data-name="q15" data-correct="des ordres et des signaux">
+        <label><input type="radio" name="q15" value="des comptes-rendus et des consignes"> des comptes-rendus et des consignes</label>
+        <label><input type="radio" name="q15" value="des ordres et des signaux"> des ordres et des signaux</label>
+        <label><input type="radio" name="q15" value="des consignes et des ordres"> des consignes et des ordres</label>
+        <label><input type="radio" name="q15" value="des comptes-rendus et des signaux"> des comptes-rendus et des signaux</label>
+      </div>
+      <div class="fb" id="fb-q15"></div>
+    </div>
+
+    <!-- Q16 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.16</span>
+        <p>Le <strong>dialogue d'exploitation</strong> est composé…</p>
+      </div>
+      <div class="radio-group" data-name="q16" data-correct="de consignes et de signaux">
+        <label><input type="radio" name="q16" value="d'ordres et de comptes-rendus"> d'ordres et de comptes-rendus</label>
+        <label><input type="radio" name="q16" value="de consignes et de signaux"> de consignes et de signaux</label>
+        <label><input type="radio" name="q16" value="d'ordres et de consignes"> d'ordres et de consignes</label>
+        <label><input type="radio" name="q16" value="de signaux et de comptes-rendus"> de signaux et de comptes-rendus</label>
+      </div>
+      <div class="fb" id="fb-q16"></div>
+    </div>
+
+    <!-- Q17 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.17</span>
+        <p>Le <strong>dialogue de fonctionnement</strong> est composé…</p>
+      </div>
+      <div class="radio-group" data-name="q17" data-correct="d'ordres et de comptes-rendus">
+        <label><input type="radio" name="q17" value="d'ordres et de comptes-rendus"> d'ordres et de comptes-rendus</label>
+        <label><input type="radio" name="q17" value="de consignes et de signaux"> de consignes et de signaux</label>
+        <label><input type="radio" name="q17" value="d'ordres et de consignes"> d'ordres et de consignes</label>
+        <label><input type="radio" name="q17" value="de signaux et de comptes-rendus"> de signaux et de comptes-rendus</label>
+      </div>
+      <div class="fb" id="fb-q17"></div>
+    </div>
+
+    <!-- Q18 -->
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-num">Q.18</span>
+        <p>L'ensemble des échanges d'informations est contrôlé par…</p>
+      </div>
+      <div class="radio-group" data-name="q18" data-correct="la partie commande">
+        <label><input type="radio" name="q18" value="l'opérateur"> l'opérateur</label>
+        <label><input type="radio" name="q18" value="la partie commande"> la partie commande</label>
+        <label><input type="radio" name="q18" value="la partie opérative"> la partie opérative</label>
+        <label><input type="radio" name="q18" value="les capteurs"> les capteurs</label>
+      </div>
+      <div class="fb" id="fb-q18"></div>
+    </div>
+
+    <!-- ══ BOUTONS ══ -->
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="evaluer()">🎯 Évaluer</button>
+      <button class="btn btn-secondary" onclick="reinitialiser()">↩ Recommencer</button>
+      <button class="btn btn-accent" id="btn-correction" onclick="afficherCorrection()" disabled title="Disponible après évaluation">💡 Voir la correction</button>
+      <button class="btn btn-vert" onclick="ouvrirModalProf()">🔒 Exporter la note (Prof)</button>
+    </div>
+
+    <!-- Score -->
+    <div id="score-bloc">
+      <h3>Résultat — <span id="score-nom"></span></h3>
+      <div class="score-value" id="score-val">0 / 0</div>
+      <div class="score-label">bonnes réponses</div>
+      <div class="mention" id="score-mention"></div>
+    </div>
+
+  </div><!-- fin onglet eval -->
+
+</div><!-- fin conteneur -->
+
+<!-- ════ MODAL CODE PROF ════ -->
+<div class="modal-overlay" id="modal-prof">
+  <div class="modal-box">
+    <div class="lock-icon">🔐</div>
+    <h3>Accès réservé au professeur</h3>
+    <p>Entrez le code professeur pour exporter les notes au format CSV.</p>
+    <input type="password" id="code-prof" placeholder="••••" maxlength="12"
+           onkeydown="if(event.key==='Enter') validerCode()">
+    <div class="modal-erreur" id="modal-erreur"></div>
+    <div class="modal-btns">
+      <button class="btn btn-secondary" onclick="fermerModal()">Annuler</button>
+      <button class="btn btn-vert" onclick="validerCode()">✔ Valider</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   CONFIG
+══════════════════════════════════════════ */
+const CODE_PROF = 'prof2024'; // ← modifiez ce code ici
+
+/* ══════════════════════════════════════════
+   ONGLETS
+══════════════════════════════════════════ */
+function afficherOnglet(id, btn) {
+  document.querySelectorAll('.onglet-content').forEach(el => el.classList.remove('actif'));
+  document.querySelectorAll('.onglet-btn').forEach(b => b.classList.remove('actif'));
+  document.getElementById('onglet-' + id).classList.add('actif');
+  btn.classList.add('actif');
+}
+
+/* ══════════════════════════════════════════
+   DONNÉES QUESTIONS
+══════════════════════════════════════════ */
+const questions = [
+  'q1','q2','q3','q4','q5','q6','q7','q8','q9',
+  'q10','q11','q12','q13','q14','q15','q16','q17','q18'
+];
+
+/* ══════════════════════════════════════════
+   ÉTAT
+══════════════════════════════════════════ */
+let dernierResultat   = null;
+let evaluationValidee = false;
+const registreDoublons = new Set();
+
+/* ══════════════════════════════════════════
+   UTILITAIRES
+══════════════════════════════════════════ */
+function noteSur20(score, total) {
+  return Math.round((score / total) * 20 * 2) / 2; // arrondi au 0.5
+}
+function dateAujourdhui() {
+  return new Date().toLocaleDateString('fr-FR');
+}
+
+/* ══════════════════════════════════════════
+   VALIDATION IDENTITÉ
+══════════════════════════════════════════ */
+function validerIdentite() {
+  const nom    = document.getElementById('nom').value.trim();
+  const prenom = document.getElementById('prenom').value.trim();
+  const classe = document.getElementById('classe').value;
+  let ok = true;
+
+  [['nom', nom], ['prenom', prenom]].forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (!val) { el.classList.add('champ-erreur'); ok = false; }
+    else       { el.classList.remove('champ-erreur'); }
+  });
+  const selC = document.getElementById('classe');
+  if (!classe) { selC.classList.add('champ-erreur'); ok = false; }
+  else         { selC.classList.remove('champ-erreur'); }
+
+  const msgEl = document.getElementById('msg-identite');
+  if (!ok) {
+    msgEl.textContent = '⚠ Veuillez renseigner votre nom, prénom et sélectionner votre classe.';
+    msgEl.style.display = 'block';
+    document.getElementById('nom').scrollIntoView({ behavior:'smooth', block:'center' });
+    return false;
+  }
+
+  const cle = (nom + '|' + prenom + '|' + classe).toLowerCase();
+  if (registreDoublons.has(cle)) {
+    msgEl.textContent = `⚠ ${prenom} ${nom} (${classe}) a déjà été évalué(e). Cliquez sur Recommencer pour une nouvelle tentative.`;
+    msgEl.style.display = 'block';
+    document.getElementById('nom').scrollIntoView({ behavior:'smooth', block:'center' });
+    return false;
+  }
+
+  msgEl.style.display = 'none';
+  return { nom, prenom, classe, cle };
+}
+
+/* ══════════════════════════════════════════
+   ÉVALUER
+══════════════════════════════════════════ */
+function evaluer() {
+  const identite = validerIdentite();
+  if (!identite) return;
+
+  let score = 0;
+  const total = questions.length;
+
+  questions.forEach(name => {
+    const grp     = document.querySelector(`.radio-group[data-name="${name}"]`);
+    const correct = grp.dataset.correct;
+    const checked = document.querySelector(`input[name="${name}"]:checked`);
+    const labels  = grp.querySelectorAll('label');
+    const fb      = document.getElementById('fb-' + name);
+
+    labels.forEach(l => l.classList.remove('correct','incorrect'));
+    fb.style.display = 'block';
+
+    if (checked && checked.value === correct) {
+      checked.parentElement.classList.add('correct');
+      fb.textContent = '✓ Correct !'; fb.className = 'fb ok';
+      score++;
+    } else {
+      if (checked) checked.parentElement.classList.add('incorrect');
+      labels.forEach(l => { if (l.querySelector('input').value === correct) l.classList.add('correct'); });
+      fb.textContent = `✗ Réponse attendue : ${correct}`; fb.className = 'fb err';
+    }
+  });
+
+  const { nom, prenom, classe, cle } = identite;
+  const note = noteSur20(score, total);
+  const date = dateAujourdhui();
+
+  registreDoublons.add(cle);
+
+  // Verrouiller champs
+  ['nom','prenom','classe'].forEach(id => document.getElementById(id).disabled = true);
+
+  dernierResultat = { nom, prenom, classe, date, score, total, note };
+
+  // Score bloc
+  const bloc = document.getElementById('score-bloc');
+  bloc.style.display = 'block';
+  document.getElementById('score-nom').textContent = `${prenom} ${nom} — ${classe}`;
+  document.getElementById('score-val').textContent = `${score} / ${total}`;
+
+  const pct = score / total;
+  let mention = '';
+  if      (pct >= .9)  mention = `🏆 Excellent ! Note : ${note}/20`;
+  else if (pct >= .75) mention = `👍 Très bien ! Note : ${note}/20`;
+  else if (pct >= .55) mention = `🙂 Bien, continuez vos efforts. Note : ${note}/20`;
+  else                 mention = `📖 À retravailler — relisez le cours. Note : ${note}/20`;
+  document.getElementById('score-mention').textContent = mention;
+
+  // Note sous identité
+  const noteBloc = document.getElementById('note-affichee');
+  noteBloc.style.display = 'flex';
+  document.getElementById('note-val').textContent = `${note} / 20`;
+  document.getElementById('note-detail').textContent =
+    `${prenom} ${nom} · ${classe} · ${date} · ${score}/${total} bonne${score > 1?'s':''} réponse${score > 1?'s':''}`;
+
+  // Débloquer correction
+  evaluationValidee = true;
+  document.getElementById('btn-correction').disabled = false;
+
+  bloc.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+/* ══════════════════════════════════════════
+   CORRECTION
+══════════════════════════════════════════ */
+function afficherCorrection() {
+  if (!evaluationValidee) return;
+  questions.forEach(name => {
+    const grp     = document.querySelector(`.radio-group[data-name="${name}"]`);
+    const correct = grp.dataset.correct;
+    grp.querySelectorAll('label').forEach(l => {
+      l.classList.remove('correct','incorrect');
+      if (l.querySelector('input').value === correct) {
+        l.querySelector('input').checked = true;
+        l.classList.add('correct');
+      }
+    });
+    const fb = document.getElementById('fb-' + name);
+    fb.textContent = `✓ Réponse : ${correct}`; fb.className = 'fb ok'; fb.style.display = 'block';
+  });
+}
+
+/* ══════════════════════════════════════════
+   RECOMMENCER
+══════════════════════════════════════════ */
+function reinitialiser() {
+  evaluationValidee = false;
+  document.getElementById('btn-correction').disabled = true;
+  ['nom','prenom','classe'].forEach(id => {
+    const el = document.getElementById(id);
+    el.disabled = false;
+    el.classList.remove('champ-erreur');
+    if (el.tagName === 'SELECT') el.value = '';
+    else el.value = '';
+  });
+  questions.forEach(name => {
+    const grp = document.querySelector(`.radio-group[data-name="${name}"]`);
+    grp.querySelectorAll('label').forEach(l => l.classList.remove('correct','incorrect'));
+    grp.querySelectorAll('input').forEach(i => i.checked = false);
+    const fb = document.getElementById('fb-' + name);
+    fb.style.display = 'none'; fb.textContent = '';
+  });
+  document.getElementById('score-bloc').style.display = 'none';
+  document.getElementById('note-affichee').style.display = 'none';
+  document.getElementById('msg-identite').style.display = 'none';
+  dernierResultat = null;
+}
+
+/* ══════════════════════════════════════════
+   EXPORT CSV
+══════════════════════════════════════════ */
+function exporterCSV() {
+  if (!dernierResultat) { alert('Veuillez d\'abord évaluer avant d\'exporter.'); return; }
+  const r = dernierResultat;
+  const bom = '\uFEFF';
+  const csv = bom
+    + 'Nom;Prénom;Classe;Date;Score brut;Total;Note /20\n'
+    + `${r.nom};${r.prenom};${r.classe};${r.date};${r.score};${r.total};${String(r.note).replace('.',',')}\n`;
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8;' })),
+    download: `note_${r.nom}_${r.prenom}_${r.classe.replace(/\s/g,'')}_${r.date.replace(/\//g,'-')}.csv`
+  });
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+/* ══════════════════════════════════════════
+   MODAL PROF
+══════════════════════════════════════════ */
+function ouvrirModalProf() {
+  if (!dernierResultat) { alert('Veuillez d\'abord évaluer le QCM avant d\'exporter.'); return; }
+  document.getElementById('code-prof').value = '';
+  document.getElementById('modal-erreur').textContent = '';
+  document.getElementById('modal-prof').classList.add('open');
+  setTimeout(() => document.getElementById('code-prof').focus(), 100);
+}
+function fermerModal() { document.getElementById('modal-prof').classList.remove('open'); }
+function validerCode() {
+  if (document.getElementById('code-prof').value === CODE_PROF) {
+    fermerModal(); exporterCSV();
+  } else {
+    document.getElementById('modal-erreur').textContent = '❌ Code incorrect, réessayez.';
+    document.getElementById('code-prof').value = '';
+    document.getElementById('code-prof').focus();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('modal-prof').addEventListener('click', function(e) {
+    if (e.target === this) fermerModal();
+  });
+});
+</script>
+</body>
+</html>
